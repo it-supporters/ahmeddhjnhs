@@ -428,20 +428,27 @@ function lampGlow(P, cx, cy, rx, ry, col = '#ffcf85') { const x = P.x; x.fillSty
 /* ---------- the art ---------- */
 function paintSky(P) {
   const x = P.x, r = rng(4);
-  x.fillStyle = lg(x, 0, 0, 0, 1000, [[0, '#061733'], [.4, '#0b2b60'], [.78, '#114598'], [1, '#175ed0']]); x.fillRect(0, 0, 1600, 1000);
-  x.save(); x.filter = 'blur(26px)'; x.globalCompositeOperation = 'screen';
-  for (const [y, a, col] of [[150, .5, '74,190,160'], [230, .35, '90,150,220'], [110, .25, '160,120,220']]) {
-    x.strokeStyle = `rgba(${col},${a})`; x.lineWidth = 70; x.beginPath(); x.moveTo(-50, y + 60); for (let i = 0; i <= 8; i++) x.quadraticCurveTo(i * 200 + 100, y - 60 + (i % 2) * 120, i * 200 + 200, y + 20); x.stroke();
-  }
+  // modern night: deep indigo gradient, soft light bokeh, thin gold light arcs and a clean city skyline
+  x.fillStyle = lg(x, 0, 0, 0, 1000, [[0, '#040a20'], [.42, '#0a1b4d'], [.8, '#123273'], [1, '#1b4a96']]); x.fillRect(0, 0, 1600, 1000);
+  x.fillStyle = rg(x, 800, 360, 760, [[0, 'rgba(96,132,255,.38)'], [.55, 'rgba(60,90,200,.14)'], [1, 'rgba(40,60,160,0)']]); x.fillRect(0, 0, 1600, 1000);
+  x.fillStyle = rg(x, 240, 120, 420, [[0, 'rgba(120,90,255,.22)'], [1, 'rgba(120,90,255,0)']]); x.fillRect(0, 0, 1600, 1000);
+  x.fillStyle = rg(x, 1380, 220, 380, [[0, 'rgba(40,200,200,.18)'], [1, 'rgba(40,200,200,0)']]); x.fillRect(0, 0, 1600, 1000);
+  x.save(); x.globalCompositeOperation = 'screen'; x.filter = 'blur(2.5px)';
+  for (let i = 0; i < 34; i++) { const bx = r() * 1600, by = 30 + r() * 640, br = 12 + r() * r() * 70, k = r(); const col = k < .5 ? '255,214,140' : k < .8 ? '120,210,255' : '190,150,255'; x.fillStyle = `rgba(${col},${.05 + r() * .13})`; circ(x, bx, by, br); x.fill(); x.strokeStyle = `rgba(${col},.18)`; x.lineWidth = 1.5; circ(x, bx, by, br); x.stroke(); }
   x.restore();
-  for (let i = 0; i < 320; i++) { const sx = r() * 1600, sy = r() * 760, s = .6 + r() * 1.7; x.globalAlpha = .35 + r() * .65; x.fillStyle = '#ffffff'; circ(x, sx, sy, s); x.fill(); if (r() < .3) glow(P, '#d9c69f', e => { circ(e, sx, sy, s * 1.3); e.fill(); }); }
+  x.save(); x.lineCap = 'round';
+  for (const [y0, y1, a] of [[560, 120, .32], [620, 190, .22], [680, 260, .16]]) { x.strokeStyle = `rgba(242,195,107,${a})`; x.lineWidth = 2; x.beginPath(); x.moveTo(-40, y0); x.bezierCurveTo(500, y0 - 330, 1000, y1 + 120, 1640, y1); x.stroke(); }
+  x.restore();
+  for (let i = 0; i < 150; i++) { const sx = r() * 1600, sy = r() * 700, s = .5 + r() * 1.2; x.globalAlpha = .3 + r() * .6; x.fillStyle = '#ffffff'; circ(x, sx, sy, s); x.fill(); }
   x.globalAlpha = 1;
-  { const q = rng(31), N = []; for (let i = 0; i < 70; i++) N.push([q() * 1600, 40 + q() * 620]);
-    x.strokeStyle = 'rgba(204,25,40,.34)'; x.lineWidth = 1.6; x.beginPath(); N.forEach(([a, b], i) => N.slice(i + 1).forEach(([c, d]) => { if (Math.hypot(a - c, b - d) < 190) { x.moveTo(a, b); x.lineTo(c, d); } })); x.stroke();
-    for (const [a, b] of N) { x.fillStyle = '#e5d6b9'; circ(x, a, b, 3.2); x.fill(); glow(P, '#165ac7', e => { circ(e, a, b, 4); e.fill(); }); } }
-  for (let i = 0; i < 18; i++) { const sx = 60 + r() * 1480, sy = 40 + r() * 600, R = 8 + r() * 12; F(P, i % 4 ? 'foil' : 'holo', c => GOLD(c, sx - R, sy - R, sx + R, sy + R), c => { sparkle(c, sx, sy, R); c.fill(); }); }
-  x.fillStyle = '#104292'; x.beginPath(); x.moveTo(0, 860); for (let i = 0; i <= 16; i++) x.lineTo(i * 100, 760 + Math.sin(i * 1.7) * 40 + r() * 50); x.lineTo(1600, 1000); x.lineTo(0, 1000); x.fill();
-  x.fillStyle = '#f1eadb'; x.globalAlpha = .55; x.beginPath(); for (let i = 0; i <= 16; i++) { const px = i * 100, py = 760 + Math.sin(i * 1.7) * 40; x.moveTo(px - 26, py + 24); x.lineTo(px, py); x.lineTo(px + 26, py + 24); } x.fill(); x.globalAlpha = 1;
+  for (let i = 0; i < 9; i++) { const sx = 80 + r() * 1440, sy = 50 + r() * 520, R = 9 + r() * 9; F(P, i % 3 ? 'foil' : 'holo', c => GOLD(c, sx - R, sy - R, sx + R, sy + R), c => { sparkle(c, sx, sy, R); c.fill(); }); }
+  // skyline, two depths, with small lit windows
+  for (const [base, top, col, win, seed] of [[1000, 700, '#0b2358', .0, 7], [1000, 790, '#071a45', .5, 9]]) {
+    const q = rng(seed); x.fillStyle = col; let bx = -20;
+    while (bx < 1620) { const w = 46 + q() * 70, h = (base - top) * (.35 + q() * .65); x.fillRect(bx, base - h, w, h);
+      if (win) for (let wy = base - h + 14; wy < base - 18; wy += 20) for (let wx = bx + 8; wx < bx + w - 8; wx += 16) if (q() < .22) { x.fillStyle = 'rgba(255,214,140,.85)'; x.fillRect(wx, wy, 5, 8); x.fillStyle = col; }
+      bx += w + 4 + q() * 8; }
+  }
 }
 function paintMoon(P) {
   const x = P.x;
@@ -563,19 +570,19 @@ function paintSign(P, s = SIGNS.christmas) {
 function paintTree(P) {
   const x = P.x;
   const board = c => { rr(c, 6, 238, 588, 330, 40); c.fill(); };
-  shade(x, 'rgba(4,17,38,.5)', 16, 8); x.fillStyle = lg(x, 0, 238, 0, 570, [[0, '#ae1522'], [1, '#0c316c']]); board(x); nodrop(x);
-  F(P, 'foil', c => lg(c, 6, 238, 594, 568, [[0, '#cc1928'], [.5, '#f5efe3'], [1, '#cc1928']]), c => { c.lineWidth = 9; rr(c, 18, 250, 564, 304, 30); c.stroke(); });
+  shade(x, 'rgba(4,17,38,.5)', 16, 8); x.fillStyle = lg(x, 0, 238, 0, 570, [[0, '#14378a'], [.55, '#0a1f55'], [1, '#050f2b']]); board(x); nodrop(x);
+  F(P, 'foil', c => GOLD(c, 6, 238, 594, 568), c => { c.lineWidth = 5; rr(c, 18, 250, 564, 304, 30); c.stroke(); });
   const DIG = { 2: [[0, .22], [.12, .04], [.5, 0], [.88, .04], [1, .24], [.88, .46], [0, 1], [1, 1]], 0: [[.5, 0], [.9, .08], [1, .3], [1, .7], [.9, .92], [.5, 1], [.1, .92], [0, .7], [0, .3], [.1, .08], [.5, 0]], 7: [[0, 0], [1, 0], [.34, 1]] };
   const at = [['2', 60, 308], ['0', 190, 308], ['2', 320, 308], ['7', 450, 308]], DW = 90, DH = 188;
   for (const [d, ox, oy] of at) {
     const pts = DIG[d].map(([a, b]) => [ox + a * DW, oy + b * DH]);
     const line = (c, lw) => { c.lineWidth = lw; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); };
-    x.strokeStyle = '#082048'; line(x, 50);
-    F(P, 'foil', c => GOLD(c, ox, oy, ox + DW, oy + DH), c => line(c, 32));
+    x.strokeStyle = '#030b22'; line(x, 46);
+    F(P, 'foil', c => GOLD(c, ox, oy, ox + DW, oy + DH), c => line(c, 26));
     for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c2, d2] = pts[i], n = Math.max(1, Math.round(Math.hypot(c2 - a, d2 - b) / 24)); for (let k = 0; k < n; k++) P.bulbs.push([a + (c2 - a) * k / n, b + (d2 - b) * k / n]); }
     P.bulbs.push(pts[pts.length - 1]);
   }
-  x.fillStyle = lg(x, 0, 560, 0, 680, [[0, '#c31826'], [1, '#0a2a5c']]); rr(x, 70, 558, 460, 122, 18); x.fill();
+  x.fillStyle = lg(x, 0, 560, 0, 680, [[0, '#14378a'], [1, '#050f2b']]); rr(x, 70, 558, 460, 122, 18); x.fill();
   F(P, 'foil', c => GOLD(c, 70, 560, 530, 600), c => c.fillRect(70, 572, 460, 10));
 }
 function paintCottageL(P) {
@@ -839,17 +846,28 @@ function paintCover(P, card, tpl) {
 }
 function coverFor(t, card, col) { const to = ((card && (card.cover || card.to)) || '').trim(); if (to) F(t, 'foil', c => col(c, 1100, 820, 1500, 900), c => { c.textAlign = 'right'; c.font = '600 54px Caveat'; c.fillText('for ' + to, 1480, 890); }); }
 function coverChristmas(t, card) {
-  const x = t.x;
-  x.fillStyle = rg(x, 800, 470, 900, [[0, '#a71521'], [.65, '#0d377a'], [1, '#071c3e']]); x.fillRect(0, 0, 1600, 1000);
-  const r = rng(77); x.globalAlpha = .05; x.strokeStyle = '#ffffff'; for (let i = 0; i < 1600; i++) { x.lineWidth = .7; const a = r() * 1600, b = r() * 1000; x.beginPath(); x.moveTo(a, b); x.lineTo(a + 3 + r() * 6, b + r() * 2); x.stroke(); } x.globalAlpha = 1;
-  F(t, 'foil', c => GOLD(c, 0, 0, 1600, 1000), c => { c.lineWidth = 7; rr(c, 44, 44, 1512, 912, 24); c.stroke(); c.lineWidth = 2.4; rr(c, 64, 64, 1472, 872, 14); c.stroke(); for (const [a, b] of [[64, 64], [1536, 64], [64, 936], [1536, 936]]) { sparkle(c, a, b, 26); c.fill(); } });
-  for (let i = 0; i < 40; i++) { const sx = 110 + r() * 1380, sy = 100 + r() * 800; if (Math.hypot(sx - 800, (sy - 350) * 1.2) < 300 || (sy > 640 && sy < 860 && sx > 230 && sx < 1370)) continue; const R = 6 + r() * 12; F(t, 'glit', '#faf8f3', c => { c.lineWidth = 2.2; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; c.beginPath(); c.moveTo(sx - Math.cos(a) * R, sy - Math.sin(a) * R); c.lineTo(sx + Math.cos(a) * R, sy + Math.sin(a) * R); c.stroke(); } }); }
-  { const w = 820, h = w * LOGO.height / LOGO.width; x.drawImage(LOGO, 800 - w / 2, 330 - h / 2, w, h); }
-  const script = c => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = '156px "Pinyon Script"'; c.fillText('Happy New Year', 800, 700); c.font = '132px "Abril Fatface"'; c.fillText('2027', 800, 850); };
-  F(t, 'foil', c => GOLD(c, 300, 560, 1300, 860), script); emb(t, script, 230, 1.5);
-  coverFor(t, card, GOLD);
-}
-function paintFloor(P, card, placeholder, photoOn, tpl = 'christmas') {
+  const x = t.x, r = rng(77);
+  // modern night cover: deep indigo, soft light, one thin gold frame, big editorial 2027
+  x.fillStyle = lg(x, 0, 0, 0, 1000, [[0, '#040a20'], [.5, '#0a1b4d'], [1, '#132f6c']]); x.fillRect(0, 0, 1600, 1000);
+  x.fillStyle = rg(x, 800, 520, 900, [[0, 'rgba(96,132,255,.34)'], [.6, 'rgba(60,90,200,.1)'], [1, 'rgba(40,60,160,0)']]); x.fillRect(0, 0, 1600, 1000);
+  x.fillStyle = rg(x, 160, 120, 520, [[0, 'rgba(130,95,255,.22)'], [1, 'rgba(130,95,255,0)']]); x.fillRect(0, 0, 1600, 1000);
+  x.fillStyle = rg(x, 1460, 900, 520, [[0, 'rgba(40,200,200,.16)'], [1, 'rgba(40,200,200,0)']]); x.fillRect(0, 0, 1600, 1000);
+  x.save(); x.globalCompositeOperation = 'screen'; x.filter = 'blur(2px)';
+  for (let i = 0; i < 26; i++) { const bx = r() * 1600, by = r() * 1000, br = 14 + r() * r() * 80, k = r(), col = k < .55 ? '255,214,140' : k < .8 ? '120,210,255' : '190,150,255'; x.fillStyle = `rgba(${col},${.04 + r() * .1})`; circ(x, bx, by, br); x.fill(); x.strokeStyle = `rgba(${col},.16)`; x.lineWidth = 1.4; circ(x, bx, by, br); x.stroke(); }
+  x.restore();
+  x.save(); x.lineCap = 'round'; for (const [y0, y1, a] of [[900, 250, .26], [960, 330, .16]]) { x.strokeStyle = `rgba(242,195,107,${a})`; x.lineWidth = 2; x.beginPath(); x.moveTo(-40, y0); x.bezierCurveTo(500, y0 - 520, 1000, y1 + 160, 1640, y1); x.stroke(); } x.restore();
+  for (let i = 0; i < 90; i++) { x.globalAlpha = .25 + r() * .6; x.fillStyle = '#ffffff'; circ(x, r() * 1600, r() * 1000, .5 + r() * 1.3); x.fill(); } x.globalAlpha = 1;
+  F(t, 'foil', c => GOLD(c, 0, 0, 1600, 1000), c => { c.lineWidth = 3.5; rr(c, 52, 52, 1496, 896, 34); c.stroke(); });
+  { const w = 700, h = w * LOGO.height / LOGO.width; x.drawImage(LOGO, 800 - w / 2, 250 - h / 2, w, h); }
+  const spaced = (c, txt, cx, y, sp) => { const ws = [...txt].map(ch => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (txt.length - 1); let px = cx - tot / 2; c.textAlign = 'left'; [...txt].forEach((ch, i) => { c.fillText(ch, px, y); px += ws[i] + sp; }); };
+  F(t, 'foil', c => GOLD(c, 560, 470, 1040, 490), c => { c.fillRect(740, 470, 120, 3); });
+  const hny = c => { c.textBaseline = 'alphabetic'; c.font = '600 54px Figtree'; spaced(c, 'HAPPY NEW YEAR', 800, 575, 16); };
+  F(t, 'foil', c => GOLD(c, 300, 520, 1300, 580), hny);
+  const yr = c => { c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = '600 250px Fraunces'; c.fillText('2027', 800, 810); };
+  F(t, 'foil', c => GOLD(c, 400, 600, 1200, 830), yr); emb(t, yr, 230, 1.5);
+  const to = ((card && (card.cover || card.to)) || '').trim();
+  if (to) { const fr = c => { c.textBaseline = 'alphabetic'; c.font = '500 46px Figtree'; spaced(c, 'FOR ' + to.toUpperCase(), 800, 905, 6); }; F(t, 'foil', c => GOLD(c, 300, 860, 1300, 920), fr); }
+}function paintFloor(P, card, placeholder, photoOn, tpl = 'christmas') {
   clearP(P); const x = P.x, r = rng(17);
   if (tpl === 'newyear') floorRoof(P); else {
     x.fillStyle = lg(x, 0, 0, 0, 600, [[0, '#efe8db'], [1, '#f9f7f2']]); x.fillRect(0, 0, 1600, 620);
@@ -874,9 +892,9 @@ function paintFloor(P, card, placeholder, photoOn, tpl = 'christmas') {
   const paras = ((to ? 'Dear ' + to + ',\n' : '') + msg).split('\n');
   // on a phone the paper keeps only the opening; the full text opens with Read the message
   const phoneShort = phoneLayout() && !ghost && paras.length > 2;
-  if (phoneShort) { paras.length = 2; paras[1] = paras[1].replace(/[\s,.;:!?-]+$/, '') + ' \u2026'; paras.push('Tap Read the message to read it all'); from = ''; }
+  if (phoneShort) { paras.length = 2; paras[1] = paras[1].replace(/[\s,.;:!?-]+$/, '') + ' \u2026'; paras.push('Tap here to read the full message'); from = ''; }
   // a person's picture sits to the right of their message
-  const pic = !!picFor(), CW = phoneLayout() ? (pic ? 930 : 1360) : (pic ? 1170 : 1440), X0 = pic ? (phoneLayout() ? 80 : 96) : 800 - CW / 2, Y0 = 514, MH = 468;
+  const pic = !!picFor(), CW = phoneLayout() ? 1360 : (pic ? 1170 : 1440), X0 = (pic && !phoneLayout()) ? 96 : 800 - CW / 2, Y0 = 514, MH = phoneLayout() ? 240 : 468;
   let size = phoneShort ? 46 : 76, lines, lh;
   const minSize = phoneLayout() ? 28 : 20, extra = from ? 1 : 0; let fits = false;
   for (; size >= minSize; size -= 1) { x.font = `500 ${size}px Fraunces`; lh = size * 1.12; lines = paras.flatMap(t => wrap(x, t, CW)); if ((lines.length + extra) * lh <= MH) { fits = true; break; } }
@@ -2001,7 +2019,7 @@ function stepSticker(k) {
     sticker.rotation.x = -Math.PI / 2; sticker.renderOrder = 5;
   }
   if (sticker.parent !== cur.card) cur.card.add(sticker);
-  const phone = phoneLayout(); { const s = phone ? .3 : .37, ar = ({ Ahmed: 520 / 1024, Fatma: 522 / 1024 })[personName()] || 720 / 942; sticker.scale.set(s * ar / (720 / 942), s, 1); } sticker.position.set(phone ? .335 : .6, .006, .795);
+  const phone = phoneLayout(); { const s = phone ? .24 : .37, ar = ({ Ahmed: 520 / 1024, Fatma: 522 / 1024 })[personName()] || 720 / 942; sticker.scale.set(s * ar / (720 / 942), s, 1); } sticker.position.set(phone ? 0 : .6, .006, phone ? .87 : .795);
   sticker.visible = k > .02; sticker.material.opacity = k;
 }
 const phoneLayout = () => innerHeight > innerWidth * 1.1;
@@ -2138,7 +2156,7 @@ function tapAt(ev) {
   if (noteGoal) return noteView(false);
   for (const h of ray.intersectObject(S.card, true)) {
     if (!h.object.visible) continue;
-    if ((h.object === S.floorTop && S.card.worldToLocal(tmpW.copy(h.point)).z > .6) || h.object === S.polaroid) return readNote();
+    if ((h.object === S.floorTop && S.card.worldToLocal(tmpW.copy(h.point)).z > .45) || h.object === S.polaroid) return readNote();
     for (let o = h.object; o && o !== S.card; o = o.parent) { const T = S.taps.get(o) || (o.userData.tapAs && S.taps.get(o.userData.tapAs)); if (!T) continue;
       [].concat(T.pop || []).forEach(pop); fxBurst(fxs, h.point, S.burstCols, 26, .14, .9, .08); T.fn && T.fn(h.point); return; }
     if (S.skyTap) S.skyTap(h.point); return;
@@ -2510,7 +2528,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { $('howto').hidden =
 (async () => {
   try { await LOGO.decode(); } catch {}
   const libs = renderer ? import('postprocessing').then(m => [m, null]).catch(() => [null, null]) : Promise.resolve([null, null]);
-  try { await Promise.race([Promise.all(['158px "Pinyon Script"', '600 60px Caveat', '500 30px Fraunces', '600 30px Fraunces', '100px "Abril Fatface"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3500))]); } catch {}
+  try { await Promise.race([Promise.all(['158px "Pinyon Script"', '600 60px Caveat', '500 30px Fraunces', '600 30px Fraunces', '600 54px Figtree', '500 46px Figtree', '600 250px Fraunces', '100px "Abril Fatface"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3500))]); } catch {}
   if (renderer) {
     [PP, N8] = await Promise.race([libs, new Promise(r => setTimeout(() => r([null, null]), 8000))]);
     try { buildWorld(); try { setupComposer(); } catch (e) { console.warn(e); composer = null; dofFx = null; renderer.toneMapping = THREE.ACESFilmicToneMapping; } new ResizeObserver(resize).observe($('stage')); resize(); requestAnimationFrame(frame); }
